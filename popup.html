@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quick Pin</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f7f8;
+        --panel: #ffffff;
+        --text: #1f2328;
+        --muted: #636c76;
+        --border: #d8dee4;
+        --accent: #2563eb;
+        --accent-text: #ffffff;
+        --danger: #b42318;
+        --shadow: 0 8px 28px rgba(31, 35, 40, 0.12);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111418;
+          --panel: #181c20;
+          --text: #f0f3f6;
+          --muted: #9aa4af;
+          --border: #30363d;
+          --accent: #4f8cff;
+          --accent-text: #ffffff;
+          --danger: #ff6b63;
+          --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 360px;
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      .app {
+        display: grid;
+        gap: 12px;
+        padding: 14px;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.2;
+      }
+
+      .count {
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .current-page,
+      .manual-pin,
+      .pins {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+      }
+
+      .current-page {
+        display: grid;
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .manual-pin {
+        display: grid;
+        gap: 8px;
+        padding: 12px;
+      }
+
+      .browser-bookmarks {
+        display: grid;
+        gap: 8px;
+        padding-top: 4px;
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.2;
+      }
+
+      .page-title {
+        margin: 0;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+
+      .page-url {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+
+      .field,
+      .search {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--panel);
+        color: var(--text);
+        font: inherit;
+        padding: 9px 10px;
+      }
+
+      .pin-button {
+        width: 100%;
+        border: 0;
+        border-radius: 6px;
+        background: var(--accent);
+        color: var(--accent-text);
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+        padding: 10px 12px;
+      }
+
+      .secondary-button {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        font: inherit;
+        font-weight: 650;
+        padding: 9px 12px;
+      }
+
+      .pin-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+      }
+
+      .status {
+        min-height: 18px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .status.success {
+        color: #1a7f37;
+        font-weight: 700;
+      }
+
+      .pins {
+        max-height: 290px;
+        overflow-y: auto;
+      }
+
+      .pin-list {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .bookmark-import-list {
+        display: grid;
+        max-height: 170px;
+        margin: 0;
+        padding: 0;
+        overflow-y: auto;
+        list-style: none;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+
+      .pin-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: start;
+        gap: 8px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .bookmark-import-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: start;
+        gap: 8px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .pin-item:last-child,
+      .bookmark-import-item:last-child {
+        border-bottom: 0;
+      }
+
+      .pin-link {
+        color: var(--text);
+        text-decoration: none;
+        min-width: 0;
+      }
+
+      .pin-link:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+
+      .pin-title {
+        display: block;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+      }
+
+      .pin-url {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+
+      .delete-button {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--danger);
+        cursor: pointer;
+        font: inherit;
+      }
+
+      .add-bookmark-button {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--accent);
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+      }
+
+      .empty-state {
+        margin: 0;
+        padding: 18px 12px;
+        color: var(--muted);
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <h1>Quick Pin</h1>
+        <span class="count" id="pinCount">0 pins</span>
+      </header>
+
+      <section class="current-page" aria-labelledby="currentPageHeading">
+        <h2 id="currentPageHeading" hidden>Current page</h2>
+        <p class="page-title" id="currentTitle">Loading current tab...</p>
+        <p class="page-url" id="currentUrl"></p>
+        <button class="pin-button" id="pinButton" type="button">📌 Pin this page</button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </section>
+
+      <form class="manual-pin" id="manualPinForm">
+        <h2 class="section-title">Pin a URL</h2>
+        <input
+          class="field"
+          id="manualTitle"
+          type="text"
+          placeholder="Title optional"
+          autocomplete="off"
+          aria-label="Bookmark title"
+        >
+        <input
+          class="field"
+          id="manualUrl"
+          type="text"
+          placeholder="URL"
+          autocomplete="url"
+          aria-label="Bookmark URL"
+          required
+        >
+        <button class="pin-button" type="submit">📌 Pin URL</button>
+
+        <div class="browser-bookmarks">
+          <button class="secondary-button" id="loadBrowserBookmarks" type="button">
+            Import browser bookmarks
+          </button>
+          <input
+            class="field"
+            id="browserBookmarkSearch"
+            type="search"
+            placeholder="Search browser bookmarks"
+            aria-label="Search browser bookmarks"
+            hidden
+          >
+          <ul class="bookmark-import-list" id="browserBookmarkList" hidden></ul>
+        </div>
+      </form>
+
+      <input
+        class="search"
+        id="searchInput"
+        type="search"
+        placeholder="Search pins"
+        aria-label="Search pinned bookmarks"
+      >
+
+      <section class="pins" aria-label="Pinned bookmarks">
+        <ul class="pin-list" id="pinList"></ul>
+        <p class="empty-state" id="emptyState">No pins yet.</p>
+      </section>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
